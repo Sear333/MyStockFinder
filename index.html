@@ -1081,20 +1081,26 @@
         const txt = `${rawUpper} ${cleanStr(brand)} ${cleanStr(model)} ${cleanStr(versionText)}`.toUpperCase();
         if (!txt) return "N/D";
 
-        // 1. Ibrido Plug-in (PHEV, 4xe, T8, DM-i, TFSI e, e-Hybrid, GTE, ecc.)
+        const isMildOrFullOnly =
+          txt.includes("MILD") || txt.includes("MHEV") || txt.includes("M-HYBRID") ||
+          txt.includes("MHYBRID") || txt.includes("FULL HYBRID") || txt.includes("FHEV") ||
+          /\b(JEEP|FIAT|ALFA\s*ROMEO|LANCIA)\b/.test(txt) && /\bE-HYBRID\b/.test(txt) && !txt.includes("PLUG") && !txt.includes("PHEV") && !/\b4XE\b/.test(txt);
+
+        // 1. Ibrido Plug-in (PHEV, 4xe, T8, DM-i, TFSI e, e-Hybrid VAG, GTE, ecc.)
         if (
-          txt.includes("PLUG-IN") || txt.includes("PLUG IN") || txt.includes("PHEV") ||
-          /\bDM[\s-]?I\b/.test(txt) || /\b4XE\b/.test(txt) || /\bT8\b/.test(txt) ||
-          /\bP[234]00E\b/.test(txt) || /\bTFSI\s*E\b/.test(txt) ||
-          /\b(250|300|330|530|745|750)E\b/.test(txt) ||
-          /\b(?:XDRIVE|SDRIVE)?\s*(?:20|25|30|40|45|50|60)E\b/.test(txt) ||
-          /\bE-HYBRID\b/.test(txt) || /\bGTE\b/.test(txt)
+          !isMildOrFullOnly && (
+            txt.includes("PLUG-IN") || txt.includes("PLUG IN") || txt.includes("PHEV") ||
+            /\bDM[\s-]?I\b/.test(txt) || /\b4XE\b/.test(txt) || /\bT8\b/.test(txt) ||
+            /\bP[234]00E\b/.test(txt) || /\bTFSI\s*E\b/.test(txt) ||
+            /\b(250|300|330|530|745|750)E\b/.test(txt) ||
+            /\b(?:XDRIVE|SDRIVE)?\s*(?:20|25|30|40|45|50|60)E\b/.test(txt) ||
+            /\bE-HYBRID\b/.test(txt) || /\bGTE\b/.test(txt)
+          )
         ) return "Ibrido Plug-in";
 
         // 2. Ibrido (Mild / Full Hybrid — precede Elettrico e Termico puro)
         const isHybridKeyword =
-          txt.includes("MILD") || txt.includes("MHEV") || txt.includes("M-HYBRID") ||
-          txt.includes("MHYBRID") || txt.includes("FULL HYBRID") || txt.includes("FHEV") ||
+          isMildOrFullOnly ||
           txt.includes("HEV") || txt.includes("IBRID") || txt.includes("HYBRID") ||
           txt.includes("E-TECH") || txt.includes("E-POWER") || txt.includes("E-SKYACTIV") ||
           txt.includes("E-BOXER") || txt.includes("SHVS") || txt.includes("S-HYBRID") ||
