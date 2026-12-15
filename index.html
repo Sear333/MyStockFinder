@@ -1084,7 +1084,8 @@
         const isMildOrFullOnly =
           txt.includes("MILD") || txt.includes("MHEV") || txt.includes("M-HYBRID") ||
           txt.includes("MHYBRID") || txt.includes("FULL HYBRID") || txt.includes("FHEV") ||
-          /\b(JEEP|FIAT|ALFA\s*ROMEO|LANCIA)\b/.test(txt) && /\bE-HYBRID\b/.test(txt) && !txt.includes("PLUG") && !txt.includes("PHEV") && !/\b4XE\b/.test(txt);
+          /\b(12|24|48)\s*V\b/.test(txt) ||
+          (/\b(JEEP|FIAT|ALFA\s*ROMEO|LANCIA)\b/.test(txt) && /\bE-HYBRID\b/.test(txt) && !txt.includes("PLUG") && !txt.includes("PHEV") && !/\b4XE\b/.test(txt));
 
         // 1. Ibrido Plug-in (PHEV, 4xe, T8, DM-i, TFSI e, e-Hybrid VAG, GTE, ecc.)
         if (
@@ -1149,20 +1150,25 @@
           /\b(1\.0|1\.2|1\.3|1\.4|1\.5|1\.6|2\.0)\s*(TURBO|CV)\b/.test(txt)
         ) return "Benzina";
 
-        // 6. Elettrico
+        // 6. Elettrico (esclude falsi positivi se il tracciato indica omologazione termica Euro 5/6)
+        const hasThermalEuroBadge = /\bEURO\s*[56]\b/.test(txt);
         if (
-          rawUpper === "ELECTRIC" || rawUpper === "ELETTRICO" || rawUpper === "ELETTRICA" ||
-          txt.includes("ELETTR") || txt.includes("ELECTRIC") || txt.includes("ELEKTRO") ||
-          txt.includes("BEV") || txt.includes("100% ELETTR") || /\bEV\b/.test(txt) ||
-          /\b\d+(?:[.,]\d+)?\s*KWH\b/.test(txt) || /\bE-TRON\b/.test(txt) ||
-          /\bID\.\s*[3457]\b/.test(txt) || /\bID\.\s*BUZZ\b/.test(txt) ||
-          /\bEQ[ABCESV]\b/.test(txt) || /\bI[X457]\b/.test(txt) || /\bIX[123]\b/.test(txt) ||
-          /\b(500E|600E|EX30|EX40|EC40|MG4|MG5|MARVEL R|DOLPHIN|ATTO\s*3|RZ\s*350E|RZ\s*450E)\b/.test(txt) ||
-          (/\bBYD\b/.test(txt) && /\b(SEAL|HAN|TANG)\b/.test(txt) && !/\bDM[\s-]?I\b/.test(txt))
+          !hasThermalEuroBadge && (
+            rawUpper === "ELECTRIC" || rawUpper === "ELETTRICO" || rawUpper === "ELETTRICA" ||
+            txt.includes("ELETTR") || txt.includes("ELECTRIC") || txt.includes("ELEKTRO") ||
+            txt.includes("BEV") || txt.includes("100% ELETTR") || /\bEV\b/.test(txt) ||
+            /\b\d+(?:[.,]\d+)?\s*KWH\b/.test(txt) || /\bE-TRON\b/.test(txt) ||
+            /\bID\.\s*[3457]\b/.test(txt) || /\bID\.\s*BUZZ\b/.test(txt) ||
+            /\bEQ[ABCESV]\b/.test(txt) || /\bI[X457]\b/.test(txt) || /\bIX[123]\b/.test(txt) ||
+            /\b(500E|600E|EX30|EX40|EC40|MG4|MG5|MARVEL R|DOLPHIN|ATTO\s*3|RZ\s*350E|RZ\s*450E)\b/.test(txt) ||
+            (/\bBYD\b/.test(txt) && /\b(SEAL|HAN|TANG)\b/.test(txt) && !/\bDM[\s-]?I\b/.test(txt))
+          )
         ) return "Elettrico";
 
         const cleanedRaw = cleanStr(rawFuel);
-        if (cleanedRaw && cleanedRaw !== "-" && cleanedRaw.toUpperCase() !== "N/D") return cleanedRaw;
+        if (cleanedRaw && cleanedRaw !== "-" && cleanedRaw.toUpperCase() !== "N/D" && cleanedRaw.toUpperCase() !== "ELECTRIC") {
+          return cleanedRaw;
+        }
         return "N/D";
       }
 
@@ -1199,7 +1205,7 @@
           if (explicit.includes("MANU") || explicit === "M" || explicit === "MT") return "Manuale";
         }
 
-        if ((f === "Ibrido Benzina" || f === "Ibrido Diesel") && /\b(FULL HYBRID|HEV|E-TECH|E-POWER|TONALE|FORMENTOR|COMPASS|RENEGADE|AVENGER|RAV4|YARIS|COROLLA|C-HR|KUGA|AUSTRAL|QASHQAI|TUCSON|SPORTAGE|NIRO|2008|3008|5008|C5 AIRCROSS|JR|JUNIOR)\b/.test(full)) {
+        if ((f === "Ibrido Benzina" || f === "Ibrido Diesel") && /\b(FULL HYBRID|HEV|E-TECH|E-POWER|TONALE|FORMENTOR|COMPASS|RENEGADE|AVENGER|RAV4|YARIS|COROLLA|C-HR|KUGA|AUSTRAL|QASHQAI|TUCSON|SPORTAGE|NIRO|2008|3008|5008|C5 AIRCROSS|JR|JUNIOR|COUNTRYMAN)\b/.test(full)) {
           return "Automatico";
         }
         if (!full.trim() && f === "N/D") return "N/D";
